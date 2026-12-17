@@ -324,40 +324,57 @@
   <script>
       lucide.createIcons();
   </script>
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-    
-    const supabaseUrl = "https://imojiudetgpkvvvfufld.supabase.co"
-    const supabaseKey = "sb_publishable_UFAx-ucMBv91P2mXeocorw_Dnmow6mc"
- 
-const supabase = createClient(supabaseUrl, supabaseKey);
 
-const form = document.getElementById("contactForm");
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const data = {
-    first_name: document.getElementById("first_name").value,
-    last_name: document.getElementById("last_name").value,
-    phone: document.getElementById("phone").value,
-    email: document.getElementById("email").value,
-    service: document.getElementById("service").value,
-    message: document.getElementById("message").value,
-    created_at: new Date().toISOString()
-  };
-
-  const { error } = await supabase
-    .from("messages")
-    .insert([data]);
-
-  if (error) {
-    console.error(error);
-    alert("Failed to send message");
-  } else {
-    alert("Message sent");
-    form.reset();
-  }
-});
+<script>
+    const form = document.getElementById("contactForm");
+  
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+  
+      const data = {
+        first_name: document.getElementById("first_name").value.trim(),
+        last_name: document.getElementById("last_name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        service: document.getElementById("service").value,
+        message: document.getElementById("message").value.trim()
+      };
+  
+      const submitButton = form.querySelector('button[type="submit"]');
+      const originalButton = submitButton.innerHTML;
+  
+      try {
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+  
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+  
+        const result = await response.json();
+  
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to send message.");
+        }
+  
+        alert("Message sent successfully!");
+        form.reset();
+  
+      } catch (error) {
+        console.error("Contact form error:", error);
+        alert(error.message || "Failed to send message. Please try again.");
+  
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButton;
+        lucide.createIcons();
+      }
+    });
   </script>
-    </div></section></body></html>
+  </body>
+  </html>
+  
